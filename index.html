@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI PAI SMP Kelas 7 - Al-Qur'an dan Hadis</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Amiri (Arabic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Reward Animations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        gold: {
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom Styles for IFP and Touch Optimizations */
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        
+        .islamic-pattern {
+            background-color: #064e3b;
+            background-image: radial-gradient(rgba(245, 158, 11, 0.15) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Active Map Path Pulse */
+        @keyframes pulse-gold {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            50% { transform: scale(1.1); box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+        }
+        .active-node {
+            animation: pulse-gold 2s infinite;
+        }
+    </style>
+</head>
+<body class="islamic-pattern text-slate-800 font-sans min-h-screen flex flex-col justify-between overflow-x-hidden select-none">
+
+    <!-- Top Bar Controls -->
+    <header class="bg-emerald-900/90 text-white p-4 shadow-md flex justify-between items-center z-10 sticky top-0 border-b border-gold-500/30">
+        <div class="flex items-center gap-3">
+            <div class="bg-gold-500 text-emerald-950 p-2.5 rounded-full font-bold shadow-md">
+                <i class="fa-solid fa-book-quran text-lg"></i>
+            </div>
+            <div>
+                <h1 class="font-extrabold text-sm md:text-lg tracking-wide text-gold-400">MPI PAI KELAS VII</h1>
+                <p class="text-[10px] md:text-xs text-emerald-200">Al-Qur'an & Hadis: Panduan Hidupku</p>
+            </div>
+        </div>
+
+        <!-- Right Side Stats / User Info -->
+        <div class="flex items-center gap-4">
+            <div id="user-badge" class="hidden md:flex items-center gap-2 bg-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-700">
+                <i class="fa-solid fa-user-graduate text-gold-400"></i>
+                <span id="badge-name" class="font-semibold text-xs">Siswa</span>
+                <span class="text-xs text-emerald-300">|</span>
+                <span id="badge-school" class="text-xs italic text-emerald-300">Sekolah</span>
+            </div>
+            
+            <div class="flex gap-2">
+                <button onclick="toggleSound()" id="sound-btn" class="bg-emerald-800 hover:bg-emerald-700 text-white p-3 rounded-xl transition duration-200 flex items-center justify-center border border-emerald-600 shadow" title="Suara">
+                    <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+                </button>
+                <button onclick="toggleFullscreen()" class="bg-gold-500 hover:bg-gold-400 text-emerald-950 p-3 rounded-xl transition duration-200 flex items-center justify-center font-bold shadow" title="Layar Penuh">
+                    <i class="fa-solid fa-expand text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Area -->
+    <main class="flex-grow container mx-auto px-4 py-6 max-w-6xl flex items-center justify-center">
+        
+        <!-- ================= WELCOME SCREEN ================= -->
+        <div id="screen-welcome" class="w-full max-w-3xl glassmorphism rounded-3xl shadow-2xl overflow-hidden border-2 border-gold-500/40 transform transition-all p-6 md:p-10 space-y-6">
+            <div class="text-center space-y-2">
+                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Multimedia Interaktif PAI</span>
+                <h2 class="text-2xl md:text-4xl font-extrabold text-emerald-900 leading-tight">Mengenal Al-Qur'an dan Hadis Nabi</h2>
+                <p class="text-slate-600 text-sm md:text-base">Sumber Ajaran Utama Agama Islam untuk SMP Kelas VII</p>
+            </div>
+
+            <!-- Pak Nasirul Haq Motivational Box -->
+            <div class="bg-gradient-to-r from-emerald-800 to-emerald-950 text-white rounded-2xl p-5 md:p-6 flex flex-col md:flex-row gap-5 items-center relative overflow-hidden shadow-inner border border-gold-400/30">
+                <div class="absolute -right-8 -bottom-8 text-emerald-700/20 text-9xl font-bold">
+                    <i class="fa-solid fa-mosque"></i>
+                </div>
+                <div class="w-24 h-24 md:w-32 md:h-32 bg-gold-400 rounded-full flex-shrink-0 border-4 border-white shadow-lg overflow-hidden flex items-center justify-center relative">
+                    <!-- Virtual Avatar of Pak Nasirul Haq -->
+                    <i class="fa-solid fa-user-tie text-emerald-950 text-5xl md:text-6xl mt-4"></i>
+                </div>
+                <div class="space-y-2 text-center md:text-left z-10">
+                    <h3 class="font-bold text-gold-400 text-lg md:text-xl flex items-center justify-center md:justify-start gap-2">
+                        <span>Pak Nasirul Haq</span>
+                        <span class="bg-gold-500/20 text-gold-300 text-[10px] px-2 py-0.5 rounded border border-gold-400/30">Guru Pengampu</span>
+                    </h3>
+                    <p class="italic text-emerald-100 text-xs md:text-sm leading-relaxed">
+                        "Assalamu'alaikum wr. wb. Anak-anakku kelas 7 yang hebat dan cerdas! Al-Qur'an dan Hadis adalah lentera hidup kita. Melalui media interaktif ini, mari kita petik hikmah, jelajahi tantangan, dan tanamkan ajaran mulia ini dalam keseharian kita. Tetaplah bersemangat dan jadilah generasi qur'ani yang unggul! Allahu Akbar!"
+                    </p>
+                </div>
+            </div>
+
+            <!-- Input Form for Student Identity -->
+            <div class="bg-emerald-50 p-6 rounded-2xl border border-emerald-100 space-y-4 shadow-sm">
+                <h4 class="font-bold text-emerald-900 text-sm md:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-address-card text-gold-600"></i> Isilah Identitas Dirimu Sebelum Memulai:
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label for="student-name" class="block text-xs font-semibold text-emerald-950">Nama Lengkap</label>
+                        <input type="text" id="student-name" placeholder="Masukkan nama lengkapmu..." class="w-full px-4 py-3 rounded-xl border border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm shadow-sm font-medium">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="student-school" class="block text-xs font-semibold text-emerald-950">Asal Sekolah</label>
+                        <input type="text" id="student-school" placeholder="Masukkan nama SMP-mu..." class="w-full px-4 py-3 rounded-xl border border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm shadow-sm font-medium">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Start Action Button -->
+            <div class="flex justify-center pt-2">
+                <button onclick="startApp()" class="w-full md:w-auto bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-extrabold text-base md:text-lg px-12 py-4 rounded-2xl shadow-xl hover:shadow-emerald-900/30 transition-all transform hover:-translate-y-1 duration-200 flex items-center justify-center gap-3 border-b-4 border-emerald-800">
+                    Mulai Belajar & Bermain <i class="fa-solid fa-circle-play text-gold-400"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= MAIN APP DASHBOARD ================= -->
+        <div id="screen-dashboard" class="hidden w-full flex flex-col md:flex-row gap-6">
+            
+            <!-- Left Navigation Menu (Always Accessible on IFP) -->
+            <nav class="w-full md:w-1/4 bg-emerald-900 text-white rounded-3xl p-5 border border-emerald-800 shadow-xl flex flex-col justify-between gap-6">
+                <div class="space-y-6">
+                    <!-- Student Mini Bio -->
+                    <div class="bg-emerald-950/60 p-4 rounded-2xl border border-emerald-800 text-center space-y-2">
+                        <div class="w-12 h-12 bg-gold-400 rounded-full mx-auto flex items-center justify-center text-emerald-950 font-bold text-lg border-2 border-white">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <div>
+                            <p id="nav-student-name" class="font-bold text-sm text-gold-400 line-clamp-1">Siswa</p>
+                            <p id="nav-student-school" class="text-xs text-emerald-300 line-clamp-1">Asal Sekolah</p>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Links -->
+                    <div class="space-y-2" id="nav-links-container">
+                        <button onclick="switchTab('guide')" id="nav-guide" class="nav-btn w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 font-semibold text-sm transition duration-200">
+                            <i class="fa-solid fa-book-open w-5 text-center text-base"></i> Panduan & Tujuan
+                        </button>
+                        <button onclick="switchTab('material')" id="nav-material" class="nav-btn w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 font-semibold text-sm transition duration-200">
+                            <i class="fa-solid fa-scroll w-5 text-center text-base"></i> Materi Interaktif
+                        </button>
+                        <button onclick="switchTab('game')" id="nav-game" class="nav-btn w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 font-semibold text-sm transition duration-200">
+                            <i class="fa-solid fa-map-location-dot w-5 text-center text-base"></i> Ayo Berpetualang
+                        </button>
+                        <button onclick="switchTab('assessment')" id="nav-assessment" class="nav-btn w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 font-semibold text-sm transition duration-200">
+                            <i class="fa-solid fa-chart-line w-5 text-center text-base"></i> Asesmen Sumatif
+                        </button>
+                        <button onclick="switchTab('hots')" id="nav-hots" class="nav-btn w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 font-semibold text-sm transition duration-200">
+                            <i class="fa-solid fa-lightbulb w-5 text-center text-base"></i> Tantangan HOTS
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Footer Motivation Sign -->
+                <div class="p-3 bg-emerald-950/40 rounded-xl border border-emerald-800 text-center text-[10px] text-emerald-400">
+                    <i class="fa-solid fa-star text-gold-400 animate-pulse"></i> "Lakukan yang terbaik!"
+                </div>
+            </nav>
+
+            <!-- Right Content Container -->
+            <div class="w-full md:w-3/4 glassmorphism rounded-3xl p-6 md:p-8 border-2 border-gold-500/30 shadow-2xl flex flex-col justify-between min-h-[500px]">
+                
+                <!-- ================= TAB: PANDUAN & TUJUAN ================= -->
+                <div id="tab-guide" class="tab-content space-y-6">
+                    <div class="border-b-2 border-gold-500/20 pb-4">
+                        <h3 class="text-xl md:text-2xl font-black text-emerald-900 flex items-center gap-2">
+                            <i class="fa-solid fa-bullseye text-gold-500"></i> Tujuan Pembelajaran & Panduan
+                        </h3>
+                    </div>
+
+                    <!-- Tujuan Pembelajaran -->
+                    <div class="bg-gradient-to-br from-emerald-50 to-emerald-100/50 p-5 rounded-2xl border border-emerald-100 space-y-3">
+                        <h4 class="font-extrabold text-emerald-900 text-sm md:text-base flex items-center gap-2">
+                            <i class="fa-solid fa-bullseye text-emerald-600"></i> Tujuan Pembelajaran (TP)
+                        </h4>
+                        <ul class="space-y-2 text-slate-700 text-xs md:text-sm leading-relaxed">
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-600 mt-1"><i class="fa-solid fa-circle-check"></i></span>
+                                <span>Peserta didik dapat <strong>memahami definisi Al-Qur'an dan Hadis</strong> secara bahasa maupun istilah dengan benar.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-600 mt-1"><i class="fa-solid fa-circle-check"></i></span>
+                                <span>Peserta didik mampu mendeskripsikan dan meyakini <strong>kedudukan Al-Qur'an dan Hadis</strong> sebagai sumber hukum utama ajaran Islam.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-600 mt-1"><i class="fa-solid fa-circle-check"></i></span>
+                                <span>Peserta didik bertekad untuk menerapkan Al-Qur'an dan Hadis dalam kehidupan sehari-hari melalui aksi nyata.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Panduan Penggunaan -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="border border-slate-200 p-4 rounded-xl space-y-2">
+                            <h5 class="font-bold text-slate-800 text-xs md:text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-book text-emerald-600"></i> Belajar Materi
+                            </h5>
+                            <p class="text-slate-600 text-xs leading-relaxed">
+                                Klik menu <strong>Materi Interaktif</strong> untuk mempelajari dasar-dasar pemahaman Al-Qur'an dan Hadis, dilengkapi teks asli beserta terjemahannya.
+                            </p>
+                        </div>
+                        <div class="border border-slate-200 p-4 rounded-xl space-y-2">
+                            <h5 class="font-bold text-slate-800 text-xs md:text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-gamepad text-emerald-600"></i> Petualangan Game
+                            </h5>
+                            <p class="text-slate-600 text-xs leading-relaxed">
+                                Masuki menu <strong>Ayo Berpetualang</strong> yang memiliki 3 Level, masing-masing dengan 3 tantangan bertahap (Mudah, Sedang, Sulit). Kamu harus menyelesaikannya secara berurutan!
+                            </p>
+                        </div>
+                        <div class="border border-slate-200 p-4 rounded-xl space-y-2">
+                            <h5 class="font-bold text-slate-800 text-xs md:text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-tasks text-emerald-600"></i> Asesmen Sumatif
+                            </h5>
+                            <p class="text-slate-600 text-xs leading-relaxed">
+                                Lakukan rancangan praktik komitmen harian melalui rancangan rencana mingguan interaktif yang bisa langsung diisi.
+                            </p>
+                        </div>
+                        <div class="border border-slate-200 p-4 rounded-xl space-y-2">
+                            <h5 class="font-bold text-slate-800 text-xs md:text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-brain text-emerald-600"></i> Tantangan HOTS
+                            </h5>
+                            <p class="text-slate-600 text-xs leading-relaxed">
+                                Selesaikan kasus nyata dalam bentuk uraian pemecahan masalah (HOTS) lalu cocokkan jawabanmu dengan analisis kunci yang bijak.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button onclick="switchTab('material')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow-md transition duration-200 flex items-center gap-2 text-sm">
+                            Menuju Materi Pembelajaran <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ================= TAB: MATERI INTERAKTIF ================= -->
+                <div id="tab-material" class="tab-content hidden space-y-6">
+                    <div class="border-b-2 border-gold-500/20 pb-4 flex justify-between items-center">
+                        <h3 class="text-xl md:text-2xl font-black text-emerald-900 flex items-center gap-2">
+                            <i class="fa-solid fa-scroll text-gold-500"></i> Rangkuman Materi Utama
+                        </h3>
+                    </div>
+
+                    <!-- Material Navigation Tabs -->
+                    <div class="flex gap-2 border-b border-slate-200">
+                        <button onclick="switchSubMaterial('quran')" id="sub-m-quran" class="sub-m-btn border-b-2 border-emerald-600 px-4 py-2 font-bold text-xs md:text-sm text-emerald-800">1. Al-Qur'an</button>
+                        <button onclick="switchSubMaterial('hadis')" id="sub-m-hadis" class="sub-m-btn border-b-2 border-transparent px-4 py-2 font-semibold text-xs md:text-sm text-slate-500 hover:text-emerald-700">2. Hadis Nabi</button>
+                        <button onclick="switchSubMaterial('relation')" id="sub-m-relation" class="sub-m-btn border-b-2 border-transparent px-4 py-2 font-semibold text-xs md:text-sm text-slate-500 hover:text-emerald-700">3. Kedudukan & Fungsi</button>
+                    </div>
+
+                    <!-- Sub Content 1: Al-Qur'an -->
+                    <div id="content-m-quran" class="sub-material-content space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <h4 class="font-extrabold text-emerald-950 text-sm md:text-base">A. Definisi Al-Qur'an</h4>
+                                <p class="text-slate-600 text-xs md:text-sm leading-relaxed text-justify">
+                                    Secara bahasa, <strong>Al-Qur’an</strong> berasal dari kata <em>qara’a</em> yang berarti membaca atau bacaan. <br><br>
+                                    Secara istilah, Al-Qur’an adalah <strong>Kalamullah (wahyu Allah Swt.)</strong> yang diturunkan kepada Nabi Muhammad saw. melalui perantara Malaikat Jibril a.s., ditulis dalam mushaf, membacanya bernilai ibadah, serta berfungsi sebagai mukjizat terbesar.
+                                </p>
+                            </div>
+                            <div class="space-y-2">
+                                <h4 class="font-extrabold text-emerald-950 text-sm md:text-base">B. Contoh Teks Al-Qur'an (QS. Al-Isra: 9)</h4>
+                                <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100 space-y-2 text-right">
+                                    <p class="font-arabic text-xl md:text-2xl text-emerald-950 leading-loose" dir="rtl">
+                                        اِنَّ هٰذَا الْقُرْاٰنَ يَهْدِيْ لِلَّتِيْ هِيَ اَقْوَمُ...
+                                    </p>
+                                    <p class="text-left text-[11px] md:text-xs text-slate-500 italic mt-2">
+                                        "Sungguh, Al-Qur'an ini memberi petunjuk kepada (jalan) yang paling lurus..."
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub Content 2: Hadis -->
+                    <div id="content-m-hadis" class="sub-material-content hidden space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <h4 class="font-extrabold text-emerald-950 text-sm md:text-base">A. Definisi Hadis Nabi</h4>
+                                <p class="text-slate-600 text-xs md:text-sm leading-relaxed text-justify">
+                                    Secara bahasa, <strong>Hadis</strong> berarti perkataan, kabar, atau sesuatu yang baru. <br><br>
+                                    Secara istilah, Hadis adalah <strong>segala perkataan (qauliyah), perbuatan (fi'liyah), dan ketetapan/persetujuan (taqririyah)</strong> dari Nabi Muhammad saw. yang dijadikan sebagai landasan syariat Islam setelah Al-Qur'an.
+                                </p>
+                            </div>
+                            <div class="space-y-2">
+                                <h4 class="font-extrabold text-emerald-950 text-sm md:text-base">B. Contoh Teks Hadis (HR. Bukhari & Muslim)</h4>
+                                <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100 space-y-2 text-right">
+                                    <p class="font-arabic text-lg md:text-xl text-emerald-950 leading-loose" dir="rtl">
+                                        تَرَكْتُ فِيْكُمْ أَمْرَيْنِ لَنْ تَضِلُّوْا مَا تَمَسَّكْتُمْ بِهِمَا: كِتَابَ اللهِ وَسُنَّةَ نَبِيِّهِ
+                                    </p>
+                                    <p class="text-left text-[11px] md:text-xs text-slate-500 italic mt-2">
+                                        "Aku tinggalkan di antara kalian dua perkara yang kalian tidak akan sesat selama berpegang teguh pada keduanya: Kitabullah (Al-Qur'an) dan Sunnah Nabi-Nya (Hadis)."
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub Content 3: Hubungan Kedudukan -->
+                    <div id="content-m-relation" class="sub-material-content hidden space-y-4">
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <h4 class="font-extrabold text-emerald-950 text-sm md:text-base mb-2">Posisi & Fungsi sebagai Sumber Hukum</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs md:text-sm text-slate-600 leading-relaxed">
+                                <div class="p-3 bg-white rounded-lg border border-slate-100">
+                                    <span class="font-bold text-emerald-800">1. Al-Qur'an (Sumber Hukum Pertama & Utama):</span>
+                                    <p class="mt-1">Berisi aturan-aturan umum global yang wajib dipatuhi. Kedudukannya tidak dapat ditandingi oleh sumber lain.</p>
+                                </div>
+                                <div class="p-3 bg-white rounded-lg border border-slate-100">
+                                    <span class="font-bold text-emerald-800">2. Hadis (Sumber Hukum Kedua):</span>
+                                    <p class="mt-1">Berfungsi mengukuhkan hukum di Al-Qur'an (Bayan at-Taqrir), menjelaskan ayat global (Bayan at-Tafsir), atau menetapkan hukum baru.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between pt-4 border-t border-slate-100">
+                        <button onclick="switchTab('guide')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl transition text-xs md:text-sm">
+                            <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+                        </button>
+                        <button onclick="switchTab('game')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl shadow transition text-xs md:text-sm flex items-center gap-2">
+                            Mulai Bermain Game <i class="fa-solid fa-gamepad"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ================= TAB: AYO BERPETUALANG (GAME) ================= -->
+                <div id="tab-game" class="tab-content hidden space-y-6">
+                    <div class="border-b-2 border-gold-500/20 pb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+                        <div>
+                            <h3 class="text-xl md:text-2xl font-black text-emerald-900 flex items-center gap-2">
+                                <i class="fa-solid fa-map-location-dot text-gold-500"></i> Ayo Berpetualang!
+                            </h3>
+                            <p class="text-slate-500 text-xs">Selesaikan 3 level dengan masing-masing 3 tantangan (Mudah, Sedang, Sulit)</p>
+                        </div>
+                        
+                        <!-- Progress Visual Widget -->
+                        <div class="bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-100 flex items-center gap-3 w-full md:w-auto">
+                            <div class="text-[10px] md:text-xs">
+                                <span class="text-slate-500 font-semibold">Progres:</span>
+                                <span id="game-progress-text" class="text-emerald-700 font-black">0/9 Diselesaikan</span>
+                            </div>
+                            <div class="w-24 md:w-32 bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                                <div id="game-progress-bar" class="bg-gold-500 h-full w-0 transition-all duration-300"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Adventure Map (Visual Path for IFP Tap Interaction) -->
+                    <div id="game-map" class="bg-emerald-950 p-4 md:p-6 rounded-2xl border-2 border-gold-500/30 flex flex-col items-center justify-center gap-6 relative overflow-hidden">
+                        <div class="absolute inset-0 opacity-10 islamic-pattern"></div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full z-10">
+                            
+                            <!-- LEVEL 1 CARD -->
+                            <div class="bg-emerald-900/80 p-4 rounded-xl border border-emerald-800 text-white flex flex-col justify-between gap-4">
+                                <div class="text-center md:text-left">
+                                    <span class="text-[10px] font-bold text-gold-400 bg-emerald-950/80 px-2 py-0.5 rounded">LEVEL 1</span>
+                                    <h4 class="font-extrabold text-sm mt-1">Mengenal Al-Qur'an</h4>
+                                </div>
+                                <div class="flex justify-around items-center py-2 bg-emerald-950/40 rounded-lg">
+                                    <button onclick="selectChallenge(1, 'easy')" id="node-1-easy" class="w-10 h-10 rounded-full font-bold text-xs flex items-center justify-center border transition-all duration-200" title="Mudah">M</button>
+                                    <button onclick="selectChallenge(1, 'medium')" id="node-1-medium" class="w-10 h-10 rounded-full font-bold text-xs flex items-center justify-center border transition-all duration-200" title="Sedang">S</button>
+                                    <button onclick="selectChallenge(1, 'hard')" id="node-1-hard" class="w-10 h-10 rounded-full font-bold text-xs flex items-center justify-center border transition-all duration-200" title="Sulit">D</button>
+                                </div>
+                            </div>
+
+                            <!-- LEVEL 2 CARD -->
+                            <div class="bg-emerald-900/80 p-4 rounded-xl border border-emerald-800 text-white flex flex-col justify-between gap-4">
+                                <div class="text-center md:text-left">
+                                    <span class="text-[10px] font-bold text-gold-400 bg-emerald-950/80 px-2 py-0.5 rounded">LEVEL 2</span>
+                                    <h4 class="font-extrabold text-sm mt-1">Memahami Hadis Nabi</h4>
+                                </div>
+                                <div class="flex justify-around items-center py-2 bg-emerald-950/40 rounded-lg">
+                                    <button onclick="selectChallenge(2, 'easy')" id="node-2-easy" class="w-10 h-10 rounded-full font-bold text-xs flex items-center justify-center border transition-all duration-200" title="Mudah">M</button>
+                                    <button onclick="selectChallenge(2, 'medium')" id="node-2-medium" class="w-10 h-10 rounded-full font-bold text-xs flex items-center justify-center border transition-all duration-200" title="Sedang">S</button>
+                                    <button onclick="selectChallenge(2, 'hard')" id="node-2-hard" class="w-10 h-10 rounded-full font-bold text-xs flex items-center justify-center border transition-all duration-200" title="Sulit">D</button>
+                                </div>
+                            </div>
+
+                            <!-- LEVEL 3 CARD -->
+                            <div class="bg-emerald-900/80 p-4 rounded-xl border border-emerald-800 text-white flex flex-col justify-between gap-4">
+                                <div class="text-center md:text-left">
+                                    <span class="text-[10px] font-bold text-gold-400 bg-emerald-950/80 px-2 py-0.5 rounded">LEVEL 3</span>
+                                    <h4 class="font-extrabold text-sm mt-1">Fungsi & Kedudukan</h4>
+                                </div>
+                                <div class="flex justify-around items-center py-2 bg-emerald-950/40 rounded-lg">
+                                    <button onclick="selectChallenge(3, 'easy')" id="node-3-easy" class="w-10 h-10 rounded-full font-bold text-xs flex items-center justify-center border transition-all duration-200" title="Mudah">M</button>
+                                    <button onclick="selectChallenge(3, 'medium')" id="node-3-medium" class="w-10 h-10 rounded-full font-bold text-xs flex items-center justify-center border transition-all duration-200" title="Sedang">S</button>
+                                    <button onclick="selectChallenge(3, 'hard')" id="node-3-hard" class="w-10 h-10 rounded-full font-bold text-xs flex items-center justify-center border transition-all duration-200" title="Sulit">D</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Challenge Board (Interactive Display) -->
+                    <div id="challenge-board" class="bg-white p-5 md:p-6 rounded-2xl border border-slate-200 shadow-lg min-h-[250px] flex flex-col justify-between">
+                        <!-- Play Prompt state -->
+                        <div id="challenge-prompt" class="flex flex-col items-center justify-center text-center py-8 space-y-3">
+                            <i class="fa-solid fa-circle-play text-5xl text-gold-500 animate-bounce"></i>
+                            <h4 class="font-extrabold text-slate-800 text-base md:text-lg">Siap Berpetualang?</h4>
+                            <p class="text-slate-500 text-xs md:text-sm max-w-md">Klik salah satu tingkat kesulitan (M, S, atau D) di peta petualangan di atas untuk memulai tantangan interaktifmu!</p>
+                        </div>
+
+                        <!-- Active Quiz State -->
+                        <div id="challenge-active" class="hidden space-y-4">
+                            <div class="flex justify-between items-center bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-100">
+                                <span id="active-challenge-title" class="text-xs md:text-sm font-extrabold text-emerald-800">LEVEL 1 - Tantangan Mudah</span>
+                                <span class="bg-gold-500 text-emerald-950 text-[10px] font-bold px-2 py-0.5 rounded" id="difficulty-badge">MUDAH</span>
+                            </div>
+                            
+                            <p id="active-question-text" class="text-slate-800 font-bold text-sm md:text-base leading-relaxed py-2">Apa arti Al-Qur'an secara bahasa?</p>
+                            
+                            <!-- Options Grid -->
+                            <div id="active-options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <!-- Generated Dynamically -->
+                            </div>
+                            
+                            <!-- Check result panel -->
+                            <div id="quiz-feedback-box" class="hidden p-3 rounded-xl text-center font-bold text-xs md:text-sm transition duration-200">
+                                <span id="quiz-feedback-text">Jawaban kamu benar!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between pt-4 border-t border-slate-100">
+                        <button onclick="switchTab('material')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl transition text-xs md:text-sm">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali ke Materi
+                        </button>
+                        <button onclick="switchTab('assessment')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl shadow transition text-xs md:text-sm flex items-center gap-2">
+                            Lanjut ke Asesmen <i class="fa-solid fa-chart-line"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ================= TAB: ASESMEN SUMATIF ================= -->
+                <div id="tab-assessment" class="tab-content hidden space-y-6">
+                    <div class="border-b-2 border-gold-500/20 pb-4">
+                        <h3 class="text-xl md:text-2xl font-black text-emerald-900 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-gold-500"></i> Asesmen Sumatif: Proyek Aksi Nyata
+                        </h3>
+                        <p class="text-slate-500 text-xs">Aktivitas praktik harian menerapkan nilai Al-Qur'an & Hadis Nabi dalam hidupmu</p>
+                    </div>
+
+                    <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100 space-y-2 text-slate-700 text-xs md:text-sm">
+                        <h4 class="font-extrabold text-emerald-900 flex items-center gap-2">
+                            <i class="fa-solid fa-tasks"></i> Instruksi Proyek Pembelajaran:
+                        </h4>
+                        <p class="leading-relaxed">
+                            Sebagai perwujudan mengamalkan Al-Qur'an (sebagai pedoman utama) dan Hadis Nabi (sebagai teladan sikap), buatlah <strong>Komitmen Rencana Mingguan</strong> di bawah ini dengan memilih satu nilai utama untuk setiap harinya!
+                        </p>
+                    </div>
+
+                    <!-- Interactive Drag-and-Select Weekly Plan -->
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+                            <!-- Mon -->
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between gap-2">
+                                <span class="font-extrabold text-xs text-emerald-800">Senin</span>
+                                <select id="commit-mon" class="w-full text-xs p-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500">
+                                    <option value="">-- Pilih Nilai --</option>
+                                    <option value="Tepat waktu shalat fardhu">Tepat Waktu Shalat Fardhu</option>
+                                    <option value="Membaca Al-Qur'an 5 Ayat">Membaca Al-Qur'an 5 Ayat</option>
+                                    <option value="Membantu orang tua (Birrul Walidain)">Membantu Orang Tua</option>
+                                    <option value="Menjaga lisan yang baik">Menjaga Lisan yang Baik</option>
+                                </select>
+                            </div>
+                            <!-- Tue -->
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between gap-2">
+                                <span class="font-extrabold text-xs text-emerald-800">Selasa</span>
+                                <select id="commit-tue" class="w-full text-xs p-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500">
+                                    <option value="">-- Pilih Nilai --</option>
+                                    <option value="Tepat waktu shalat fardhu">Tepat Waktu Shalat Fardhu</option>
+                                    <option value="Membaca Al-Qur'an 5 Ayat">Membaca Al-Qur'an 5 Ayat</option>
+                                    <option value="Membantu orang tua (Birrul Walidain)">Membantu Orang Tua</option>
+                                    <option value="Menjaga lisan yang baik">Menjaga Lisan yang Baik</option>
+                                </select>
+                            </div>
+                            <!-- Wed -->
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between gap-2">
+                                <span class="font-extrabold text-xs text-emerald-800">Rabu</span>
+                                <select id="commit-wed" class="w-full text-xs p-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500">
+                                    <option value="">-- Pilih Nilai --</option>
+                                    <option value="Tepat waktu shalat fardhu">Tepat Waktu Shalat Fardhu</option>
+                                    <option value="Membaca Al-Qur'an 5 Ayat">Membaca Al-Qur'an 5 Ayat</option>
+                                    <option value="Membantu orang tua (Birrul Walidain)">Membantu Orang Tua</option>
+                                    <option value="Menjaga lisan yang baik">Menjaga Lisan yang Baik</option>
+                                </select>
+                            </div>
+                            <!-- Thu -->
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between gap-2">
+                                <span class="font-extrabold text-xs text-emerald-800">Kamis</span>
+                                <select id="commit-thu" class="w-full text-xs p-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500">
+                                    <option value="">-- Pilih Nilai --</option>
+                                    <option value="Tepat waktu shalat fardhu">Tepat Waktu Shalat Fardhu</option>
+                                    <option value="Membaca Al-Qur'an 5 Ayat">Membaca Al-Qur'an 5 Ayat</option>
+                                    <option value="Membantu orang tua (Birrul Walidain)">Membantu Orang Tua</option>
+                                    <option value="Menjaga lisan yang baik">Menjaga Lisan yang Baik</option>
+                                </select>
+                            </div>
+                            <!-- Fri -->
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between gap-2">
+                                <span class="font-extrabold text-xs text-emerald-800">Jumat</span>
+                                <select id="commit-fri" class="w-full text-xs p-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-emerald-500">
+                                    <option value="">-- Pilih Nilai --</option>
+                                    <option value="Tepat waktu shalat fardhu">Tepat Waktu Shalat Fardhu</option>
+                                    <option value="Membaca Al-Qur'an 5 Ayat">Membaca Al-Qur'an 5 Ayat</option>
+                                    <option value="Membantu orang tua (Birrul Walidain)">Membantu Orang Tua</option>
+                                    <option value="Menjaga lisan yang baik">Menjaga Lisan yang Baik</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Action Commit Button -->
+                        <div class="text-center pt-2">
+                            <button onclick="saveProjectCommitment()" class="bg-gold-500 hover:bg-gold-400 text-emerald-950 font-bold px-6 py-3 rounded-xl shadow-lg transition duration-200 text-xs md:text-sm flex items-center gap-2 mx-auto">
+                                <i class="fa-solid fa-file-signature"></i> Simpan Komitmen Rencana
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Custom Message Display Area -->
+                    <div id="project-feedback" class="hidden p-4 rounded-xl text-center font-bold text-xs md:text-sm"></div>
+
+                    <div class="flex justify-between pt-4 border-t border-slate-100">
+                        <button onclick="switchTab('game')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl transition text-xs md:text-sm">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali ke Game
+                        </button>
+                        <button onclick="switchTab('hots')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl shadow transition text-xs md:text-sm flex items-center gap-2">
+                            Lanjut ke Tantangan HOTS <i class="fa-solid fa-lightbulb"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ================= TAB: TANTANGAN HOTS ================= -->
+                <div id="tab-hots" class="tab-content hidden space-y-6">
+                    <div class="border-b-2 border-gold-500/20 pb-4">
+                        <h3 class="text-xl md:text-2xl font-black text-emerald-900 flex items-center gap-2">
+                            <i class="fa-solid fa-lightbulb text-gold-500"></i> Tantangan Analisis HOTS
+                        </h3>
+                        <p class="text-slate-500 text-xs">Pecahkan masalah nyata berdasarkan analisis kedudukan hukum Al-Qur'an & Hadis</p>
+                    </div>
+
+                    <!-- Case Study Box -->
+                    <div class="bg-gradient-to-r from-emerald-50 to-emerald-100/30 p-5 rounded-2xl border border-emerald-100 space-y-3">
+                        <h4 class="font-extrabold text-emerald-900 text-sm md:text-base flex items-center gap-2">
+                            <i class="fa-solid fa-scale-balanced text-emerald-600"></i> Studi Kasus: Menghadapi Masalah Kontemporer
+                        </h4>
+                        <p class="text-slate-700 text-xs md:text-sm leading-relaxed text-justify">
+                            "Pak Ahmad adalah seorang pedagang baru di pasar modern. Dia menghadapi cara bertransaksi digital baru yang belum pernah dia temui sebelumnya. Dia bingung menentukan apakah cara transaksi tersebut diperbolehkan menurut Islam atau dilarang."
+                        </p>
+                        <div class="border-t border-emerald-200/50 pt-2 text-xs md:text-sm text-emerald-950 font-semibold">
+                            <strong>Pertanyaan HOTS:</strong> Berdasarkan posisi Al-Qur'an dan Hadis Nabi sebagai sumber ajaran Islam, bagaimana urutan langkah atau proses yang tepat yang harus ditempuh Pak Ahmad untuk mendapatkan kejelasan hukum atas masalah transaksinya tersebut?
+                        </div>
+                    </div>
+
+                    <!-- Essay Input -->
+                    <div class="space-y-2">
+                        <label for="hots-answer" class="block text-xs font-bold text-slate-700">Analisis & Jawaban Uraianmu:</label>
+                        <textarea id="hots-answer" rows="4" placeholder="Tuliskan urutan analisis dan langkah-langkah solutif menurut pemahamanmu di sini..." class="w-full p-4 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs md:text-sm font-medium shadow-sm"></textarea>
+                    </div>
+
+                    <!-- Self-Assessment Action -->
+                    <div class="flex flex-col md:flex-row gap-3">
+                        <button onclick="checkHotsAnswer()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-3 rounded-xl shadow-lg transition duration-200 text-xs md:text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-graduation-cap"></i> Periksa Analisis dengan Kunci Jawaban
+                        </button>
+                        <button onclick="resetHots()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-3 rounded-xl transition text-xs md:text-sm">
+                            Ulangi Jawab
+                        </button>
+                    </div>
+
+                    <!-- Self Evaluation Feedback / Rubric -->
+                    <div id="hots-feedback" class="hidden bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3">
+                        <h5 class="font-extrabold text-emerald-900 text-xs md:text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-circle-info"></i> Analisis Solusi dari Pak Nasirul Haq:
+                        </h5>
+                        <p class="text-slate-600 text-xs md:text-sm leading-relaxed text-justify">
+                            Langkah yang benar dan runtut dalam memutuskan hukum berdasarkan sumber ajaran Islam adalah:
+                        </p>
+                        <ol class="list-decimal list-inside text-xs text-slate-700 space-y-1 pl-2">
+                            <li><strong>Mencari di Al-Qur'an:</strong> Langkah pertama dan paling utama adalah merujuk langsung ke prinsip transaksi yang adil, jujur, dan larangan riba yang tertulis secara global dalam Al-Qur'an.</li>
+                            <li><strong>Mencari di Hadis Nabi:</strong> Jika petunjuk spesifik transaksi digital belum ada, maka Pak Ahmad merujuk pada Hadis Nabi untuk memahami rincian jual beli yang sah (seperti syarat saling rela, ada kejelasan barang).</li>
+                            <li><strong>Konsultasi dengan Ulama (Ijtihad):</strong> Melalui kesepakatan ulama modern, hukum transaksi kontemporer ditentukan asalkan tidak melanggar batasan umum di Al-Qur'an dan Hadis.</li>
+                        </ol>
+                        <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-100 text-[11px] md:text-xs text-emerald-800 italic font-medium">
+                            *Evaluasi jawabanmu: Apakah jawabanmu sudah memuat runtutan Al-Qur'an -> Hadis -> Ulama/Ijtihad? Jika ya, luar biasa! Kamu telah menguasai kompetensi ini dengan sangat baik!
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between pt-4 border-t border-slate-100">
+                        <button onclick="switchTab('assessment')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl transition text-xs md:text-sm">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali ke Asesmen
+                        </button>
+                        <button onclick="finishAllMPI()" class="bg-gold-500 hover:bg-gold-400 text-emerald-950 font-extrabold px-6 py-2.5 rounded-xl shadow transition text-xs md:text-sm flex items-center gap-2">
+                            Selesaikan Semua Pembelajaran <i class="fa-solid fa-flag-checkered"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-emerald-950 text-emerald-300/60 p-3 text-center text-xs border-t border-emerald-900 z-10">
+        <p>&copy; 2026 PAI SMP Kelas VII. Didukung oleh Papan Interaktif Digital & IFP.</p>
+    </footer>
+
+    <script>
+        // Sound and State variables
+        let soundEnabled = true;
+        let userData = { name: '', school: '' };
+        
+        // Game state
+        const totalChallenges = 9;
+        let gameProgress = {
+            '1_easy': false, '1_medium': false, '1_hard': false,
+            '2_easy': false, '2_medium': false, '2_hard': false,
+            '3_easy': false, '3_medium': false, '3_hard': false
+        };
+
+        // Complete database of game challenges
+        const challengesDatabase = {
+            '1_easy': {
+                title: 'LEVEL 1 - Tantangan Mudah',
+                difficulty: 'MUDAH',
+                question: "Apa arti Al-Qur'an secara bahasa?",
+                options: [
+                    { text: "A. Sesuatu yang dibaca (bacaan)", correct: true },
+                    { text: "B. Sifat yang baru", correct: false },
+                    { text: "C. Kebiasaan sehari-hari", correct: false },
+                    { text: "D. Sesuatu yang didengar", correct: false }
+                ],
+                key: '1_easy'
+            },
+            '1_medium': {
+                title: 'LEVEL 1 - Tantangan Sedang',
+                difficulty: 'SEDANG',
+                question: "Al-Qur'an diturunkan kepada Nabi Muhammad saw. melalui malaikat...",
+                options: [
+                    { text: "A. Mikail a.s.", correct: false },
+                    { text: "B. Izrail a.s.", correct: false },
+                    { text: "C. Jibril a.s.", correct: true },
+                    { text: "D. Israfil a.s.", correct: false }
+                ],
+                key: '1_medium'
+            },
+            '1_hard': {
+                title: 'LEVEL 1 - Tantangan Sulit',
+                difficulty: 'SULIT',
+                question: "Membaca Al-Qur'an dinilai memiliki keistimewaan luar biasa bagi umat Islam karena...",
+                options: [
+                    { text: "A. Membaca setiap hurufnya bernilai ibadah", correct: true },
+                    { text: "B. Ditulis dengan menggunakan gaya bahasa modern", correct: false },
+                    { text: "C. Hanya menceritakan masa depan dunia saja", correct: false },
+                    { text: "D. Bebas dibaca tanpa wudhu dalam keadaan najis besar", correct: false }
+                ],
+                key: '1_hard'
+            },
+            '2_easy': {
+                title: 'LEVEL 2 - Tantangan Mudah',
+                difficulty: 'MUDAH',
+                question: "Segala perkataan, perbuatan, dan ketetapan Nabi Muhammad saw. disebut...",
+                options: [
+                    { text: "A. Fatwa", correct: false },
+                    { text: "B. Ijtihad", correct: false },
+                    { text: "C. Hadis Nabi", correct: true },
+                    { text: "D. Atsar", correct: false }
+                ],
+                key: '2_easy'
+            },
+            '2_medium': {
+                title: 'LEVEL 2 - Tantangan Sedang',
+                difficulty: 'SEDANG',
+                question: "Ketika Rasulullah saw. mendiamkan dan menyetujui perilaku sahabat yang memakan dhab (sejenis kadal gurun), hal ini termasuk hadis...",
+                options: [
+                    { text: "A. Qauliyah (perkataan)", correct: false },
+                    { text: "B. Fi'liyah (perbuatan)", correct: false },
+                    { text: "C. Taqririyah (ketetapan/persetujuan)", correct: true },
+                    { text: "D. Hammiyah (keinginan)", correct: false }
+                ],
+                key: '2_medium'
+            },
+            '2_hard': {
+                title: 'LEVEL 2 - Tantangan Sulit',
+                difficulty: 'SULIT',
+                question: "Apa dampak terburuk jika umat Islam hanya berpedoman pada Al-Qur'an tanpa mau mengikuti Hadis Nabi?",
+                options: [
+                    { text: "A. Kesulitan mempraktikkan shalat secara rinci", correct: true },
+                    { text: "B. Tidak bisa berbahasa Arab dengan baik", correct: false },
+                    { text: "C. Tidak dapat menunaikan ibadah puasa sama sekali", correct: false },
+                    { text: "D. Mengalami kegagalan dalam berbisnis atau bekerja", correct: false }
+                ],
+                key: '2_hard'
+            },
+            '3_easy': {
+                title: 'LEVEL 3 - Tantangan Mudah',
+                difficulty: 'MUDAH',
+                question: "Bagaimanakah kedudukan Al-Qur'an dalam sistem hukum Islam?",
+                options: [
+                    { text: "A. Sumber hukum kedua", correct: false },
+                    { text: "B. Sumber hukum utama dan pertama", correct: true },
+                    { text: "C. Sumber pelengkap opsional", correct: false },
+                    { text: "D. Sumber hukum warisan leluhur", correct: false }
+                ],
+                key: '3_easy'
+            },
+            '3_medium': {
+                title: 'LEVEL 3 - Tantangan Sedang',
+                difficulty: 'SEDANG',
+                question: "Di dalam Al-Qur'an disebutkan perintah shalat secara umum, lalu Rasulullah menjelaskan tata cara praktis shalat. Hal ini membuktikan fungsi hadis sebagai...",
+                options: [
+                    { text: "A. Bayan at-Tafsir (menjelaskan ayat global)", correct: true },
+                    { text: "B. Bayan at-Tasyri' (menetapkan hukum baru)", correct: false },
+                    { text: "C. Bayan at-Nasakh (menghapus ketentuan)", correct: false },
+                    { text: "D. Bayan al-Qur'an (mengganti kedudukan Qur'an)", correct: false }
+                ],
+                key: '3_medium'
+            },
+            '3_hard': {
+                title: 'LEVEL 3 - Tantangan Sulit',
+                difficulty: 'SULIT',
+                question: "Jika terdapat pertentangan tafsir hukum suatu urusan dunia kontemporer, rujukan final tertinggi yang harus ditaati adalah...",
+                options: [
+                    { text: "A. Kesepakatan organisasi kemasyarakatan", correct: false },
+                    { text: "B. Keputusan mufakat adat daerah setempat", correct: false },
+                    { text: "C. Nilai dan ketentuan baku di dalam Al-Qur'an", correct: true },
+                    { text: "D. Pendapat pribadi dari pakar hukum umum", correct: false }
+                ],
+                key: '3_hard'
+            }
+        };
+
+        // Synthesizer beep utility for modern touch feedback
+        function playTone(freq, type, duration) {
+            if (!soundEnabled) return;
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                oscillator.type = type;
+                oscillator.frequency.value = freq;
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.warn("Audio Context not supported yet on this device.");
+            }
+        }
+
+        // Action beep sound triggers
+        function soundTap() { playTone(600, 'sine', 0.1); }
+        function soundSuccess() { playTone(880, 'sine', 0.15); setTimeout(() => playTone(1200, 'sine', 0.25), 150); }
+        function soundError() { playTone(250, 'triangle', 0.35); }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                soundTap();
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark';
+            }
+        }
+
+        // Fullscreen API Helper
+        function toggleFullscreen() {
+            soundTap();
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Error attempting to enable full-screen mode: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Initialize application from Login/Welcome Screen
+        function startApp() {
+            const nameInp = document.getElementById('student-name').value.trim();
+            const schoolInp = document.getElementById('student-school').value.trim();
+            
+            // Validation (no custom alert!)
+            if (!nameInp || !schoolInp) {
+                soundError();
+                // Create a beautiful in-page overlay instead of regular alert
+                showStatusBox('Sistem MPI', 'Silakan masukkan nama dan asal sekolahmu terlebih dahulu untuk mencatat progres belajar!', 'bg-amber-100 text-amber-800 border-amber-300');
+                return;
+            }
+
+            userData.name = nameInp;
+            userData.school = schoolInp;
+
+            // Apply data to labels
+            document.getElementById('badge-name').innerText = userData.name;
+            document.getElementById('badge-school').innerText = userData.school;
+            document.getElementById('nav-student-name').innerText = userData.name;
+            document.getElementById('nav-student-school').innerText = userData.school;
+
+            // Show user info badge
+            document.getElementById('user-badge').classList.remove('hidden');
+
+            // Switch Screen
+            document.getElementById('screen-welcome').classList.add('hidden');
+            document.getElementById('screen-dashboard').classList.remove('hidden');
+            
+            soundSuccess();
+            confetti({
+                particleCount: 80,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+
+            // Set default tab to guide
+            switchTab('guide');
+        }
+
+        // Navigation tab switching
+        function switchTab(tabId) {
+            soundTap();
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.add('hidden'));
+
+            // Show chosen tab
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            // Update nav active styling
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(btn => {
+                btn.classList.remove('bg-gold-500', 'text-emerald-950', 'shadow');
+                btn.classList.add('text-emerald-100', 'hover:bg-emerald-800/50');
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-gold-500', 'text-emerald-950', 'shadow');
+                activeBtn.classList.remove('text-emerald-100', 'hover:bg-emerald-800/50');
+            }
+
+            // Map render helper on tab change
+            if (tabId === 'game') {
+                updateMapNodes();
+            }
+        }
+
+        // Sub material navigation inside Tab 2
+        function switchSubMaterial(subId) {
+            soundTap();
+            const contents = document.querySelectorAll('.sub-material-content');
+            contents.forEach(item => item.classList.add('hidden'));
+
+            document.getElementById(`content-m-${subId}`).classList.remove('hidden');
+
+            const buttons = document.querySelectorAll('.sub-m-btn');
+            buttons.forEach(btn => {
+                btn.className = 'sub-m-btn border-b-2 border-transparent px-4 py-2 font-semibold text-xs md:text-sm text-slate-500 hover:text-emerald-700';
+            });
+
+            document.getElementById(`sub-m-${subId}`).className = 'sub-m-btn border-b-2 border-emerald-600 px-4 py-2 font-bold text-xs md:text-sm text-emerald-800';
+        }
+
+        // Map node coloring based on completed state
+        function updateMapNodes() {
+            let completedCount = 0;
+            
+            for (let key in gameProgress) {
+                const btn = document.getElementById(`node-${key.replace('_', '-')}`);
+                if (!btn) continue;
+
+                // Reset classes
+                btn.className = "w-10 h-10 rounded-full font-bold text-xs flex items-center justify-center border transition-all duration-200 shadow-md ";
+
+                if (gameProgress[key]) {
+                    completedCount++;
+                    // Completed status (emerald)
+                    btn.classList.add("bg-emerald-500", "border-emerald-300", "text-white");
+                } else {
+                    // Check if previous challenge in flow is completed to make this active
+                    const isFirst = key === '1_easy';
+                    const keysArray = Object.keys(gameProgress);
+                    const currIndex = keysArray.indexOf(key);
+                    const prevKey = currIndex > 0 ? keysArray[currIndex - 1] : null;
+                    const isNextUnlocked = isFirst || (prevKey && gameProgress[prevKey]);
+
+                    if (isNextUnlocked) {
+                        // Unlocked but not completed yet (gold pulse)
+                        btn.classList.add("bg-gold-500", "border-gold-300", "text-emerald-950", "active-node");
+                    } else {
+                        // Locked state
+                        btn.classList.add("bg-slate-700/50", "border-slate-600", "text-slate-400", "cursor-not-allowed");
+                    }
+                }
+            }
+
+            // Update Progress Bar
+            const percent = (completedCount / totalChallenges) * 100;
+            document.getElementById('game-progress-bar').style.width = `${percent}%`;
+            document.getElementById('game-progress-text').innerText = `${completedCount}/${totalChallenges} Diselesaikan`;
+        }
+
+        // Try selecting challenge from map
+        function selectChallenge(level, difficulty) {
+            const key = `${level}_${difficulty}`;
+            const keysArray = Object.keys(gameProgress);
+            const currIndex = keysArray.indexOf(key);
+            const prevKey = currIndex > 0 ? keysArray[currIndex - 1] : null;
+            const isUnlocked = key === '1_easy' || (prevKey && gameProgress[prevKey]);
+
+            if (!isUnlocked) {
+                soundError();
+                showStatusBox('Tantangan Terkunci', 'Ups! Selesaikan tantangan sebelumnya terlebih dahulu agar bisa membuka jalan petualangan selanjutnya ya!', 'bg-rose-100 text-rose-800 border-rose-300');
+                return;
+            }
+
+            soundTap();
+            loadChallengeToBoard(key);
+        }
+
+        // Render specific challenge into board
+        function loadChallengeToBoard(key) {
+            const data = challengesDatabase[key];
+            if (!data) return;
+
+            document.getElementById('challenge-prompt').classList.add('hidden');
+            const activeSec = document.getElementById('challenge-active');
+            activeSec.classList.remove('hidden');
+
+            document.getElementById('active-challenge-title').innerText = data.title;
+            document.getElementById('difficulty-badge').innerText = data.difficulty;
+            document.getElementById('active-question-text').innerText = data.question;
+
+            // Reset feedback box
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            feedbackBox.className = "hidden p-3 rounded-xl text-center font-bold text-xs md:text-sm transition duration-200";
+
+            // Generate options dynamically
+            const grid = document.getElementById('active-options-grid');
+            grid.innerHTML = '';
+            
+            data.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "text-left p-3.5 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl font-medium text-xs md:text-sm text-slate-700 transition duration-150 transform active:scale-[0.98]";
+                btn.innerText = opt.text;
+                btn.onclick = () => checkQuizAnswer(opt.correct, btn, data.key);
+                grid.appendChild(btn);
+            });
+        }
+
+        // Handle answer selection in Quiz
+        function checkQuizAnswer(isCorrect, element, key) {
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            feedbackBox.classList.remove('hidden');
+
+            // Disable all other options
+            const buttons = document.querySelectorAll('#active-options-grid button');
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                soundSuccess();
+                element.className = "text-left p-3.5 bg-emerald-600 text-white border-2 border-emerald-400 rounded-xl font-bold text-xs md:text-sm";
+                feedbackBox.className = "p-3 rounded-xl text-center font-bold text-xs md:text-sm bg-emerald-100 text-emerald-800 border border-emerald-200";
+                feedbackBox.innerText = "Luar Biasa! Jawaban kamu benar sekali.";
+                
+                gameProgress[key] = true;
+                updateMapNodes();
+
+                // Sweet Confetti Reward
+                confetti({
+                    particleCount: 40,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 }
+                });
+                confetti({
+                    particleCount: 40,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 }
+                });
+
+                // Auto return to map / next challenge loader after a delay
+                setTimeout(() => {
+                    document.getElementById('challenge-active').classList.add('hidden');
+                    document.getElementById('challenge-prompt').classList.remove('hidden');
+                }, 3000);
+            } else {
+                soundError();
+                element.className = "text-left p-3.5 bg-rose-600 text-white border-2 border-rose-400 rounded-xl font-bold text-xs md:text-sm";
+                feedbackBox.className = "p-3 rounded-xl text-center font-bold text-xs md:text-sm bg-rose-100 text-rose-800 border border-rose-200";
+                feedbackBox.innerText = "Kurang tepat, coba baca lagi materi interaktif dan coba lagi ya!";
+                
+                // Allow retry after short delay
+                setTimeout(() => {
+                    buttons.forEach(btn => btn.disabled = false);
+                    element.className = "text-left p-3.5 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl font-medium text-xs md:text-sm text-slate-700 transition duration-150";
+                    feedbackBox.classList.add('hidden');
+                }, 2500);
+            }
+        }
+
+        function saveProjectCommitment() {
+            const mon = document.getElementById('commit-mon').value;
+            const tue = document.getElementById('commit-tue').value;
+            const wed = document.getElementById('commit-wed').value;
+            const thu = document.getElementById('commit-thu').value;
+            const fri = document.getElementById('commit-fri').value;
+
+            const box = document.getElementById('project-feedback');
+
+            if (!mon || !tue || !wed || !thu || !fri) {
+                soundError();
+                box.className = "p-4 rounded-xl text-center font-bold text-xs md:text-sm bg-amber-100 text-amber-800 border border-amber-200";
+                box.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Harap lengkapi semua rencana komitmen harianmu dari Senin hingga Jumat terlebih dahulu!";
+                box.classList.remove('hidden');
+                return;
+            }
+
+            soundSuccess();
+            box.className = "p-4 rounded-xl text-center font-bold text-xs md:text-sm bg-emerald-100 text-emerald-800 border border-emerald-200";
+            box.innerHTML = `<i class='fa-solid fa-circle-check'></i> Bagus sekali, ${userData.name}! Komitmen harianmu telah disimpan di dalam sistem. <br><span class='text-[11px] font-normal text-slate-600'>Jadikan ini sebagai panduan hidup sehari-hari untuk mengamalkan Al-Qur'an dan Hadis.</span>`;
+            box.classList.remove('hidden');
+
+            confetti({
+                particleCount: 50,
+                spread: 60,
+                origin: { y: 0.8 }
+            });
+        }
+
+        function checkHotsAnswer() {
+            const answer = document.getElementById('hots-answer').value.trim();
+            const fBox = document.getElementById('hots-feedback');
+
+            if (answer.length < 15) {
+                soundError();
+                showStatusBox('Analisis Terlalu Singkat', 'Berikan uraian analisis yang lebih mendalam mengenai urutan penentuan hukum (Al-Qur\'an -> Hadis -> Ijtihad) untuk menyelesaikan studi kasus Pak Ahmad ya!', 'bg-amber-100 text-amber-800 border-amber-300');
+                return;
+            }
+
+            soundSuccess();
+            fBox.classList.remove('hidden');
+            fBox.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetHots() {
+            soundTap();
+            document.getElementById('hots-answer').value = '';
+            document.getElementById('hots-feedback').classList.add('hidden');
+        }
+
+        // General custom Modal status handler
+        function showStatusBox(title, text, styleClasses) {
+            // Check for existing modal overlay
+            let modal = document.getElementById('custom-status-modal');
+            if (modal) modal.remove();
+
+            modal = document.createElement('div');
+            modal.id = 'custom-status-modal';
+            modal.className = "fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50 animate-fade-in";
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4 border-2 border-emerald-800">
+                    <h5 class="font-extrabold text-emerald-950 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-bell text-gold-500"></i> ${title}
+                    </h5>
+                    <p class="text-xs md:text-sm text-slate-600 leading-relaxed">${text}</p>
+                    <button onclick="document.getElementById('custom-status-modal').remove()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs transition">
+                        Paham & Tutup
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Final completion summary of entire MPI tool
+        function finishAllMPI() {
+            // Verify if all levels are completed
+            let allGameCompleted = true;
+            for (let key in gameProgress) {
+                if (!gameProgress[key]) {
+                    allGameCompleted = false;
+                    break;
+                }
+            }
+
+            if (!allGameCompleted) {
+                soundError();
+                showStatusBox('Petualangan Belum Selesai', 'Wah, kamu belum menyelesaikan seluruh rute petualangan di menu "Ayo Berpetualang". Selesaikan semua level (M, S, D) terlebih dahulu ya!', 'bg-rose-100 text-rose-800 border-rose-300');
+                return;
+            }
+
+            soundSuccess();
+            confetti({
+                particleCount: 150,
+                spread: 100,
+                origin: { y: 0.5 }
+            });
+
+            // Replace page layout with high congrats reward
+            const mainContainer = document.getElementById('screen-dashboard');
+            mainContainer.innerHTML = `
+                <div class="w-full max-w-2xl mx-auto glassmorphism rounded-3xl p-8 border-2 border-gold-500 shadow-2xl text-center space-y-6 animate-bounce-in">
+                    <i class="fa-solid fa-trophy text-7xl text-gold-500 animate-pulse"></i>
+                    <h3 class="text-2xl md:text-3xl font-black text-emerald-900">Selamat, Pejuang Qur'ani Hebat!</h3>
+                    
+                    <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100 text-xs md:text-sm text-slate-700">
+                        Selamat kepada <strong>${userData.name}</strong> dari <strong>${userData.school}</strong>. <br>
+                        Kamu telah sukses memahami definisi Al-Qur'an dan Hadis Nabi, memosisikan kedudukan hukum utama dengan tepat, menyelesaikan seluruh level tantangan, serta berkomitmen merancang aksi nyata keseharianmu!
+                    </div>
+
+                    <p class="italic text-emerald-950 text-xs font-semibold leading-relaxed">
+                        "Teruslah berpegang teguh pada tuntunan Al-Qur'an dan Sunnah Nabi dalam setiap langkah hidupmu!" <br>- Pak Nasirul Haq, S.Pd.I.
+                    </p>
+
+                    <button onclick="location.reload()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3 rounded-xl shadow transition duration-200">
+                        Mulai Belajar Lagi <i class="fa-solid fa-arrow-rotate-right"></i>
+                    </button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
